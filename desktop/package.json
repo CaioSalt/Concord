@@ -44,9 +44,20 @@
       "perMachine": false,
       "createDesktopShortcut": true,
       "shortcutName": "Concord"
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "CaioSalt",
+        "repo": "Concord",
+        "releaseType": "release"
+      }
+    ]
   },
   "allowScripts": {
     "electron@33.2.1": true
+  },
+  "dependencies": {
+    "electron-updater": "6.3.9"
   }
 }

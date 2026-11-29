@@ -14,6 +14,7 @@ const path = require("path");
 
 const config = require("./config");
 const { resolveServer, isAlive, VALID } = require("./server");
+const updater = require("./updater");
 
 const ICON = path.join(__dirname, "..", "build", "icon.png");
 const TRAY_ICON = path.join(__dirname, "..", "build", "tray.png");
@@ -150,6 +151,8 @@ function createTray() {
     Menu.buildFromTemplate([
       { label: "Abrir Concord", click: showWindow },
       { label: "Recarregar", click: () => connect() },
+      { label: "Procurar atualizações", click: () => updater.checkNow() },
+      { label: `Versão ${app.getVersion()}`, enabled: false },
       { type: "separator" },
       { label: "Sair", click: () => { quitting = true; app.quit(); } },
     ]),
@@ -252,4 +255,5 @@ app.whenReady().then(() => {
   setupScreenShare();
   createTray();
   createWindow();
+  updater.start(() => win);
 });
