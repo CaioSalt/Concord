@@ -152,6 +152,10 @@ port_open 8080 || (cd /root/concord/config && caddy start --config Caddyfile > $
 
 echo "[10/10] Verificando servicos..."
 sleep 5
+# publica o link do tunnel no TXT do DuckDNS (pagina fixa + apps leem dali)
+# e garante o cron que republica se o tunnel reconectar com outro link
+echo '*/5 * * * * root /root/concord/publicar-link.sh > /dev/null 2>&1' > /etc/cron.d/concord-link
+for i in 1 2 3; do bash /root/concord/publicar-link.sh --force && break; sleep 10; done
 bash /root/concord/status.sh
 echo ""
 EXT_URL=$(grep -aoE 'https://[a-z0-9-]+\.trycloudflare\.com' $LOG/cloudflared.log | tail -1)

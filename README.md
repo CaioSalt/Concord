@@ -8,6 +8,20 @@ Chat com servidores, canais, voz e vídeo, inspirado no Discord e hospedado por 
 
 O Concord é uma versão modificada do **[Stoat](https://stoat.chat)** (antigo Revolt), uma plataforma de chat de código aberto. Este repositório tem tudo o que é preciso para rodar uma instância própria: o site, a configuração dos serviços e os scripts para hospedar num celular Android com Termux.
 
+## Como usar
+
+- **Navegador (endereço fixo):** https://caiosalt.github.io/Concord/ encontra o servidor e abre o Concord. Para abrir um convite direto, use `https://caiosalt.github.io/Concord/#/invite/CODIGO`.
+- **Windows e Android:** baixe o instalador ou o APK na página de [Releases](https://github.com/CaioSalt/Concord/releases).
+
+O servidor roda num celular e o endereço público muda a cada reinício. O celular publica o endereço atual no registro TXT de `speekflow.duckdns.org` ([phone-arm64/publicar-link.sh](phone-arm64/publicar-link.sh)). A página e os apps leem esse registro e se conectam sozinhos.
+
+| Pasta | O que é |
+| --- | --- |
+| [docs/](docs/) | Página fixa (GitHub Pages) que redireciona para o servidor atual |
+| [desktop/](desktop/) | App de Windows (Electron): barra de título própria, bandeja, iniciar com o Windows, compartilhar tela |
+| [android/](android/) | App Android (WebView): microfone e câmera para chamadas, envio de arquivos |
+| [phone-arm64/](phone-arm64/) | Servidor rodando no celular (Termux + Ubuntu proot) |
+
 ## Créditos
 
 O Concord só existe por causa do trabalho da equipe e da comunidade do **Stoat / Revolt**. Todo o crédito pelo app em si (servidor, site, voz e vídeo) é deles:

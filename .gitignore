@@ -23,3 +23,11 @@ livekit.yml
 secrets.env
 stoat.json
 compose.override.yml
+
+# Apps
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.jks
+*.keystore

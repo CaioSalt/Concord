@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concord</title>
+<meta name="description" content="Endereço fixo do Concord: encontra o servidor e abre o app.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23392e4f'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial' font-weight='800' font-size='18' fill='white'%3EC%3C/text%3E%3C/svg%3E">
+<style>
+  :root { --bg:#f4f2f8; --card:#ffffff; --fg:#1d1a24; --muted:#6b6478; --accent:#5b5591; --err:#b3261e; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16131d; --card:#221d2c; --fg:#ece8f4; --muted:#a59db5; --accent:#9d95e0; --err:#f2b8b5; } }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--bg); color:var(--fg);
+         font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; padding:16px; }
+  main { background:var(--card); border-radius:20px; padding:36px 28px; width:min(420px,100%); text-align:center;
+         box-shadow:0 10px 40px rgba(0,0,0,.12); }
+  h1 { margin:0 0 6px; font-size:34px; font-weight:800; letter-spacing:.5px; }
+  p { margin:8px 0; color:var(--muted); line-height:1.45; }
+  .spin { width:28px; height:28px; margin:18px auto 6px; border-radius:50%; border:3px solid var(--muted);
+          border-top-color:var(--accent); animation:r 0.9s linear infinite; }
+  @keyframes r { to { transform: rotate(360deg); } }
+  .err { color:var(--err); }
+  a.btn, button { display:inline-block; margin-top:14px; padding:10px 18px; border-radius:999px; border:0;
+          background:var(--accent); color:#fff; font:inherit; font-weight:600; text-decoration:none; cursor:pointer; }
+  small { display:block; margin-top:22px; color:var(--muted); font-size:12px; }
+  small a { color:inherit; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Concord</h1>
+  <div id="loading"><div class="spin" aria-hidden="true"></div><p id="msg">Procurando o servidor…</p></div>
+  <div id="fail" hidden>
+    <p class="err" id="failmsg">Não consegui encontrar o servidor agora.</p>
+    <p>Ele pode estar reiniciando. Tente de novo em um ou dois minutos.</p>
+    <button type="button" id="retry">Tentar de novo</button>
+  </div>
+  <small>Código aberto · <a href="https://github.com/CaioSalt/Concord">github.com/CaioSalt/Concord</a></small>
+</main>
+<script>
+// O servidor do Concord roda num celular atras de um tunnel cujo endereco muda
+// a cada reinicio. O celular publica o endereco atual no registro TXT de
+// speekflow.duckdns.org; esta pagina le esse TXT via DNS-over-HTTPS e redireciona.
+const NAME = "speekflow.duckdns.org";
+const VALID = /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/;
+const RESOLVERS = [
+  () => fetch(`https://dns.google/resolve?name=${NAME}&type=TXT`, { cache: "no-store" }),
+  () => fetch(`https://cloudflare-dns.com/dns-query?name=${NAME}&type=TXT`,
+              { cache: "no-store", headers: { accept: "application/dns-json" } }),
+];
+
+async function findServer() {
+  for (const query of RESOLVERS) {
+    try {
+      const res = await query();
+      const data = await res.json();
+      for (const ans of data.Answer || []) {
+        const value = String(ans.data).replace(/["\\]/g, "").trim();
+        if (VALID.test(value)) return value;
+      }
+    } catch (e) { /* tenta o proximo resolvedor */ }
+  }
+  return null;
+}
+
+// Caminho opcional depois do #, ex.: .../Concord/#/invite/abc123 -> <servidor>/invite/abc123
+function targetPath() {
+  const h = location.hash.replace(/^#/, "");
+  return /^\/[A-Za-z0-9/_-]*$/.test(h) ? h : "/";
+}
+
+async function go() {
+  document.getElementById("loading").hidden = false;
+  document.getElementById("fail").hidden = true;
+  const url = await findServer();
+  if (url) {
+    document.getElementById("msg").textContent = "Abrindo o Concord…";
+    location.replace(url + targetPath());
+  } else {
+    document.getElementById("loading").hidden = true;
+    document.getElementById("fail").hidden = false;
+  }
+}
+
+document.getElementById("retry").addEventListener("click", go);
+go();
+</script>
+</body>
+</html>

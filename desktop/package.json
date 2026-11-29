@@ -1,0 +1,52 @@
+{
+  "name": "concord-desktop",
+  "productName": "Concord",
+  "version": "1.0.0",
+  "description": "App de desktop do Concord (abre o servidor atual, encontrado via DuckDNS TXT)",
+  "main": "src/main.js",
+  "license": "AGPL-3.0-only",
+  "author": "CaioSalt",
+  "homepage": "https://github.com/CaioSalt/Concord",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "io.github.caiosalt.concord",
+    "productName": "Concord",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "build/tray.png",
+      "build/icon.png"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "Concord-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "shortcutName": "Concord"
+    }
+  },
+  "allowScripts": {
+    "electron@33.2.1": true
+  }
+}

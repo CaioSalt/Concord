@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Concord</title>
+<style>
+  html, body { margin:0; height:100%; background:#191919; color:#e9e6f0;
+               font-family:"Segoe UI", system-ui, sans-serif; user-select:none; }
+  .bar { height:30px; display:flex; justify-content:flex-end; -webkit-app-region:drag; }
+  .bar button { -webkit-app-region:no-drag; width:46px; border:0; background:none; color:#aaa; font-size:14px; cursor:pointer; }
+  .bar button:hover { background:#333; color:#fff; } .bar .x:hover { background:#c42b1c; }
+  main { height:calc(100% - 30px); display:grid; place-items:center; text-align:center; }
+  h1 { margin:0 0 8px; font-size:40px; font-weight:800; }
+  p { margin:6px 0; color:#a59db5; }
+  .spin { width:28px; height:28px; margin:18px auto 4px; border-radius:50%; border:3px solid #4a4458;
+          border-top-color:#9d95e0; animation:r .9s linear infinite; }
+  @keyframes r { to { transform:rotate(360deg); } }
+  button.go { margin-top:16px; padding:10px 20px; border:0; border-radius:999px; background:#5b5591;
+              color:#fff; font:inherit; font-weight:600; cursor:pointer; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="bar"><button id="min" title="Minimizar">&#8212;</button><button class="x" id="x" title="Fechar">&#10005;</button></div>
+<main>
+  <div>
+    <h1>Concord</h1>
+    <div id="searching"><div class="spin"></div><p>Procurando o servidor…</p></div>
+    <div id="offline" hidden>
+      <p>Não consegui encontrar o servidor.</p>
+      <p>Ele pode estar reiniciando. Tente de novo em um ou dois minutos.</p>
+      <button class="go" id="retry">Tentar de novo</button>
+    </div>
+  </div>
+</main>
+<script>
+  const offline = new URLSearchParams(location.search).get("state") === "offline";
+  document.getElementById("searching").hidden = offline;
+  document.getElementById("offline").hidden = !offline;
+  document.getElementById("retry").onclick = () => window.concordShell.retry();
+  document.getElementById("min").onclick = () => window.concordShell.minimise();
+  document.getElementById("x").onclick = () => window.concordShell.close();
+</script>
+</body>
+</html>
