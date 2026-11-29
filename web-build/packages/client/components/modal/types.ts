@@ -44,6 +44,10 @@ export type Modals =
       group: Channel;
     }
   | {
+      type: "add_people_to_call";
+      channel: Channel;
+    }
+  | {
       type: "ban_member";
       member: ServerMember;
     }

@@ -60,16 +60,16 @@ export default defineConfig({
         type: "module",
       },
       manifest: {
-        name: "Stoat",
-        short_name: "Stoat",
-        description: "User-first open source chat platform.",
+        name: "Concord",
+        short_name: "Concord",
+        description: "Chat, voz e video entre amigos.",
         categories: ["communication", "chat", "messaging"],
         start_url: base,
         scope: pwaScope,
         display_override: ["window-controls-overlay"],
         display: "standalone",
-        background_color: "#101823",
-        theme_color: "#101823",
+        background_color: "#211b31",
+        theme_color: "#211b31",
         icons: [
           {
             src: `${base}assets/web/android-chrome-192x192.png`,

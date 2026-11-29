@@ -5,6 +5,7 @@ import { useLingui } from "@lingui/solid/macro";
 import { styled } from "styled-system/jsx";
 
 import { useInstance } from "@revolt/instance";
+import { useModals } from "@revolt/modal";
 import { useVoice } from "@revolt/rtc";
 import { useState } from "@revolt/state";
 import { Button, IconButton } from "@revolt/ui/components/design";
@@ -16,6 +17,13 @@ export function VoiceCallCardActions(props: { size: "xs" | "sm" }) {
   const navigate = useNavigate();
   const { t } = useLingui();
   const { limits } = useInstance();
+  const { openModal } = useModals();
+
+  /** Concord: chamada privada (DM ou grupo) aceita mais pessoas */
+  const privateCall = () => {
+    const type = voice.channel()?.type;
+    return type === "DirectMessage" || type === "Group";
+  };
 
   return (
     <Actions>
@@ -140,6 +148,26 @@ export function VoiceCallCardActions(props: { size: "xs" | "sm" }) {
           <Symbol>screen_share</Symbol>
         </Show>
       </IconButton>
+      <Show when={privateCall()}>
+        <IconButton
+          size={props.size}
+          variant="tonal"
+          onPress={() =>
+            openModal({
+              type: "add_people_to_call",
+              channel: voice.channel()!,
+            })
+          }
+          use:floating={{
+            tooltip: {
+              placement: "top",
+              content: "Adicionar pessoas à chamada",
+            },
+          }}
+        >
+          <Symbol>person_add</Symbol>
+        </IconButton>
+      </Show>
       <Button
         size={props.size}
         variant="_error"

@@ -28,6 +28,9 @@ import { Symbol } from "@revolt/ui/components/utils/Symbol";
 import MdDarkMode from "@material-design-icons/svg/filled/dark_mode.svg?component-solid";
 
 import Wordmark from "../../../public/assets/web/wordmark.svg?component-solid";
+
+// Concord: Cassy, a mascote, no painel da tela de login
+import cassyLogin from "./cassy-login.jpg";
 import { AppUpsell } from "./AppUpsell";
 import { BubbleMood, BubbleProvider, FlowBase, FlowBubble } from "./flows/Flow";
 
@@ -93,6 +96,31 @@ const Hero = styled("section", {
     "@media (max-width: 900px)": {
       display: "none",
     },
+  },
+});
+
+const HeroArt = styled("img", {
+  base: {
+    position: "absolute",
+    inset: 0,
+    zIndex: 0,
+    width: "100%",
+    height: "100%",
+    objectFit: "cover",
+    objectPosition: "center 35%",
+    pointerEvents: "none",
+    userSelect: "none",
+  },
+});
+
+const HeroShade = styled("div", {
+  base: {
+    position: "absolute",
+    inset: 0,
+    zIndex: 0,
+    pointerEvents: "none",
+    background:
+      "linear-gradient(180deg, rgba(38,32,58,0.9) 0%, rgba(38,32,58,0) 24%)",
   },
 });
 
@@ -519,6 +547,8 @@ export function AuthPage(props: { children: JSX.Element }) {
       <Titlebar />
       <Page>
         <Hero>
+          <HeroArt src={cassyLogin} alt="" draggable={false} />
+          <HeroShade />
           <Brand aria-hidden="true">
             <Wordmark />
           </Brand>

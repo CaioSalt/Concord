@@ -206,7 +206,14 @@ class Voice {
     });
   }
 
-  async connect(channel: Channel, auth?: { url: string; token: string }) {
+  async connect(
+    channel: Channel,
+    auth?: { url: string; token: string },
+    /**
+     * Concord: user ids to ring when the call starts (DM/Group)
+     */
+    ringRecipients?: string[],
+  ) {
     this.disconnect();
 
     this.device.setWakeLocked();
@@ -320,7 +327,7 @@ class Voice {
     );
 
     if (!auth) {
-      auth = await channel.joinCall(selected);
+      auth = await channel.joinCall(selected, true, ringRecipients);
     }
 
     await room.connect(auth.url, auth.token, {

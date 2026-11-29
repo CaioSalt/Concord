@@ -155,6 +155,25 @@ export function ChannelHeader(props: Props) {
         </IconButton>
       </Show>
 
+      <Show when={props.channel.type === "DirectMessage"}>
+        <IconButton
+          onPress={() =>
+            openModal({
+              type: "add_people_to_call",
+              channel: props.channel,
+            })
+          }
+          use:floating={{
+            tooltip: {
+              placement: "bottom",
+              content: "Chamada em grupo: adicionar pessoas",
+            },
+          }}
+        >
+          <MdPersonAdd />
+        </IconButton>
+      </Show>
+
       <Show
         when={
           (props.channel.type === "Group" || props.channel.serverId) &&
