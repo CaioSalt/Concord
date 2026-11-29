@@ -37,7 +37,7 @@
         }
       ],
       "icon": "build/icon.png",
-      "artifactName": "Concord-Setup-${version}.${ext}"
+      "artifactName": "Concord-Setup.${ext}"
     },
     "nsis": {
       "oneClick": true,

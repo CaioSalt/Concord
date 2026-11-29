@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baixar Concord</title>
+<meta name="description" content="Baixe o app do Concord para Windows ou use pelo navegador.">
+<link rel="icon" href="cassy.png">
+<style>
+  :root { --bg:#f4f2f8; --card:#ffffff; --fg:#1d1a24; --muted:#6b6478; --accent:#5b5591; --line:#e4e0ec; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16131d; --card:#221d2c; --fg:#ece8f4; --muted:#a59db5; --accent:#9d95e0; --line:#352e44; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+         padding:32px 16px; line-height:1.5; }
+  main { max-width:620px; margin:0 auto; }
+  header { text-align:center; margin-bottom:24px; }
+  header img { width:96px; height:96px; border-radius:22px; }
+  h1 { margin:12px 0 4px; font-size:32px; font-weight:800; }
+  header p { margin:0; color:var(--muted); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px; margin-bottom:16px; }
+  h2 { margin:0 0 6px; font-size:19px; }
+  .card > p { margin:4px 0 14px; color:var(--muted); }
+  .btns { display:flex; flex-wrap:wrap; gap:10px; }
+  a.btn { display:inline-block; padding:11px 20px; border-radius:999px; background:var(--accent); color:#fff; text-decoration:none; font-weight:600; }
+  a.btn.alt { background:transparent; color:var(--accent); border:1.5px solid var(--accent); }
+  details { border-top:1px solid var(--line); padding:12px 0 0; margin-top:16px; }
+  summary { cursor:pointer; font-weight:600; }
+  ol { margin:8px 0 0; padding-left:20px; }
+  li { margin:4px 0; }
+  kbd { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:1px 6px; font-family:inherit; font-size:.9em; }
+  footer { text-align:center; color:var(--muted); font-size:13px; margin-top:24px; }
+  footer a { color:inherit; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="cassy.png" alt="Cassy, mascote do Concord">
+    <h1>Concord</h1>
+    <p>Chat, voz e vídeo entre amigos.</p>
+  </header>
+
+  <section class="card">
+    <h2>Windows</h2>
+    <p>App próprio com ícone na área de trabalho. Ele encontra o servidor sozinho, mesmo quando o endereço muda.</p>
+    <div class="btns">
+      <a class="btn" href="https://github.com/CaioSalt/Concord/releases/latest/download/Concord-Setup.zip">Baixar para Windows (.zip)</a>
+      <a class="btn alt" href="https://github.com/CaioSalt/Concord/releases/latest/download/Concord-Setup.exe">Baixar .exe</a>
+    </div>
+    <ol>
+      <li>Abra o <b>Concord-Setup.zip</b> baixado e dê dois cliques no <b>Concord-Setup.exe</b> que está dentro.</li>
+      <li>Se aparecer <i>"O Windows protegeu o computador"</i>, clique em <b>Mais informações</b> → <b>Executar assim mesmo</b>.</li>
+      <li>Pronto: o Concord abre e cria um atalho na área de trabalho.</li>
+    </ol>
+
+    <details>
+      <summary>Cliquei e nada aconteceu (a aba abriu e fechou)</summary>
+      <p>O navegador baixou o arquivo, mas escondeu, porque o app não tem certificado pago. Para liberar:</p>
+      <ol>
+        <li><b>Chrome:</b> aperte <kbd>Ctrl</kbd>+<kbd>J</kbd>, ache o Concord-Setup e clique em <b>Manter</b> (ou <b>Baixar arquivo suspeito</b>).</li>
+        <li><b>Edge:</b> aperte <kbd>Ctrl</kbd>+<kbd>J</kbd>, passe o mouse no arquivo, clique nos <b>três pontinhos</b> → <b>Manter</b> → <b>Mostrar mais</b> → <b>Manter assim mesmo</b>.</li>
+        <li>Depois abra o arquivo pela própria lista de downloads.</li>
+      </ol>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>Celular, Mac ou qualquer navegador</h2>
+    <p>Abra pelo navegador. No celular, use <b>Adicionar à tela inicial</b> para ficar com ícone de app.</p>
+    <div class="btns">
+      <a class="btn" href="./">Abrir o Concord</a>
+    </div>
+  </section>
+
+  <footer>
+    Código aberto · <a href="https://github.com/CaioSalt/Concord">github.com/CaioSalt/Concord</a> · baseado no Stoat (antigo Revolt)
+  </footer>
+</main>
+</body>
+</html>

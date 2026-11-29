@@ -11,7 +11,7 @@ O Concord é uma versão modificada do **[Stoat](https://stoat.chat)** (antigo R
 ## Como usar
 
 - **Navegador (endereço fixo):** https://caiosalt.github.io/Concord/ encontra o servidor e abre o Concord. Para abrir um convite direto, use `https://caiosalt.github.io/Concord/#/invite/CODIGO`.
-- **Windows:** baixe o instalador `Concord-Setup` na página de [Releases](https://github.com/CaioSalt/Concord/releases).
+- **Windows:** https://caiosalt.github.io/Concord/baixar.html (instalador `.zip`/`.exe` da última [Release](https://github.com/CaioSalt/Concord/releases), com instruções caso o navegador bloqueie).
 - **Android:** app em preparação. Por enquanto, use a página acima no navegador do celular ("Adicionar à tela inicial").
 
 O servidor roda num celular e o endereço público muda a cada reinício. O celular publica o endereço atual no registro TXT de `speekflow.duckdns.org` ([phone-arm64/publicar-link.sh](phone-arm64/publicar-link.sh)). A página e os apps leem esse registro e se conectam sozinhos.
