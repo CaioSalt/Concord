@@ -641,7 +641,7 @@ export function AuthPage(props: { children: JSX.Element }) {
             </nav>
             <Socials aria-label="Social links">
               <a
-                href="https://github.com/stoatchat"
+                href="https://github.com/CaioSalt/Concord"
                 target="_blank"
                 aria-label="GitHub"
               >
