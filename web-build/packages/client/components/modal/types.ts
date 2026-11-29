@@ -336,7 +336,7 @@ export type Modals =
   | {
       type: "screen_share_settings";
       trackReference: TrackReference;
-      qualities: { name: string; fullName: string }[];
+      resolutions: { name: string; fullName: string }[];
       audio: boolean;
       callback: (qualityName: ScreenShareQualityName, audio: boolean) => void;
       onCancel: () => void;
@@ -348,7 +348,7 @@ export type Modals =
         qualityName: ScreenShareQualityName,
         audio: boolean,
       ) => void;
-      qualities: { name: string; fullName: string }[];
+      resolutions: { name: string; fullName: string }[];
       sources: {
         idx: number;
         name: string;

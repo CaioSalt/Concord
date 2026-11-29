@@ -31,7 +31,10 @@ import { ModalController, useModals } from "@revolt/modal";
 import { useState } from "@revolt/state";
 import {
   NoiseSuppresionState,
+  parseScreenShareQuality,
+  SCREEN_SHARE_RESOLUTIONS,
   ScreenShareQualityName,
+  screenShareQualityName,
   Voice as VoiceSettings,
 } from "@revolt/state/stores/Voice";
 import { VoiceCallCardContext } from "@revolt/ui/components/features/voice/callCard/VoiceCallCard";
@@ -430,59 +433,71 @@ class Voice {
    * @param name The name of the screen share quality to get
    * @returns A partial record of ScreenShareQualityName to ScreenShareQuality. Will always contain "low" quality.
    */
-  getEnabledScreenShareQualities(): Partial<
-    Record<ScreenShareQualityName, ScreenShareQuality>
-  > {
-    // Always enable low
-    const qualities: Partial<
-      Record<ScreenShareQualityName, ScreenShareQuality>
-    > = {
-      low: {
-        name: "low",
-        resolution: ScreenSharePresets.h720fps30.resolution,
-        fullName: `720p 30FPS`,
-        contentHint: "motion",
-        encoding: ScreenSharePresets.h720fps30.encoding,
-      },
+  getScreenShareResolutions() {
+    // Concord: resolucao + FPS escolhidos separadamente (ver stores/Voice.ts)
+    const [lw, lh] = this.limits().video_resolution;
+    return SCREEN_SHARE_RESOLUTIONS.filter(
+      (r) =>
+        r.width === 0 ||
+        ((lw === 0 || lw >= r.width) && (lh === 0 || lh >= r.height)),
+    );
+  }
+
+  /**
+   * Opcoes de resolucao para os seletores (nome + rotulo)
+   */
+  getScreenShareResolutionOptions() {
+    return this.getScreenShareResolutions().map((r) => ({
+      name: r.id,
+      fullName: r.label,
+    }));
+  }
+
+  /**
+   * Monta resolucao, FPS e taxa de bits a partir de "1080p@60"
+   */
+  buildScreenShareQuality(name?: ScreenShareQualityName): ScreenShareQuality {
+    const allowed = this.getScreenShareResolutions();
+    const parsed = parseScreenShareQuality(name);
+    const res = allowed.some((r) => r.id === parsed.res) ? parsed.res : "720p";
+    const fps = res === "text" ? 5 : parsed.fps;
+    const def = SCREEN_SHARE_RESOLUTIONS.find((r) => r.id === res)!;
+
+    // "Nativa"/"Texto": resolucao da tela, limitada pelo servidor (0 = sem limite)
+    const [lw, lh] = this.limits().video_resolution;
+    const width = def.width || lw;
+    const height = def.height || lh;
+    const resolution: ScreenShareQuality["resolution"] = {
+      width,
+      height,
+      frameRate: fps,
     };
-
-    const limit = this.limits().video_resolution;
-
-    // TODO: Add more resolutions to stream from if they're enabled. May tie into premium users in the future?
-    if (
-      (limit[0] === 0 || limit[0] >= 1920) &&
-      (limit[1] === 0 || limit[1] >= 1080)
-    ) {
-      qualities.high = {
-        name: "high",
-        resolution: ScreenSharePresets.h1080fps30.resolution,
-        fullName: `1080p 30FPS`,
-        contentHint: "motion",
-        encoding: ScreenSharePresets.h1080fps30.encoding,
-      };
-      const originalResolution = ScreenSharePresets.original.resolution;
-      originalResolution.frameRate = 5;
-      originalResolution.aspectRatio = 0;
-
-      const limit = this.limits().video_resolution;
-      originalResolution.width = limit[0];
-      originalResolution.height = limit[1];
-      // If both resolutions are limited, set aspect ratio
-      if (originalResolution.height !== 0 && originalResolution.width !== 0) {
-        originalResolution.aspectRatio =
-          originalResolution.width / originalResolution.height;
-      }
-
-      qualities.text = {
-        name: "text",
-        resolution: originalResolution,
-        fullName: `Source 5FPS`,
-        contentHint: "text",
-        encoding: ScreenSharePresets.original.encoding,
-      };
+    if (def.width === 0 && width && height) {
+      resolution.aspectRatio = width / height;
     }
 
-    return qualities;
+    // Taxa de bits proporcional a pixels e FPS (1080p30 ~ 5 Mbps)
+    const pixels = (width || 2560) * (height || 1440);
+    const maxBitrate =
+      res === "text"
+        ? 3_000_000
+        : Math.round(
+            Math.min(
+              15_000_000,
+              Math.max(
+                1_500_000,
+                5_000_000 * (pixels / (1920 * 1080)) * Math.pow(fps / 30, 0.7),
+              ),
+            ),
+          );
+
+    return {
+      name: screenShareQualityName(res, fps),
+      fullName: res === "text" ? def.label : `${def.label} ${fps} FPS`,
+      resolution,
+      contentHint: res === "text" ? "text" : fps >= 30 ? "motion" : "detail",
+      encoding: { maxBitrate, maxFramerate: fps },
+    };
   }
 
   async toggleScreenshare() {
@@ -496,7 +511,7 @@ class Voice {
 
       this.sound.playSound("streamEnd");
     } else {
-      const qualities = this.getEnabledScreenShareQualities();
+      const resolutions = this.getScreenShareResolutionOptions();
       let screenPickerQualityName: ScreenShareQualityName | undefined;
       let screenPickerAudio: boolean | undefined;
 
@@ -518,19 +533,15 @@ class Voice {
               screenPickerAudio = audio;
             },
             sources: sources,
-            qualities: Object.keys(qualities).map((k) => {
-              const v = qualities[k as ScreenShareQualityName]!;
-              return { name: k, fullName: v.fullName };
-            }),
+            resolutions,
           });
         });
       }
 
       try {
-        const chosenQuality =
-          this.getEnabledScreenShareQualities()[
-            this.#settings.screenShareQuality || "low"
-          ];
+        const chosenQuality = this.buildScreenShareQuality(
+          this.#settings.screenShareQuality,
+        );
         const localTrack = await room.localParticipant.setScreenShareEnabled(
           true,
           {
@@ -570,7 +581,7 @@ class Voice {
             qualityName: ScreenShareQualityName,
             audio: boolean,
           ) => {
-            const quality = qualities[qualityName] || qualities.low!;
+            const quality = this.buildScreenShareQuality(qualityName);
 
             if (localTrack.videoTrack) {
               await localTrack.videoTrack.applyScreenShareConstraints(
@@ -593,11 +604,11 @@ class Voice {
 
           if (screenPickerQualityName) {
             callback(
-              screenPickerQualityName || "low",
+              screenPickerQualityName,
               screenPickerAudio || false,
             );
           } else if (this.#settings.screenShareQualityAsk) {
-            if (Object.keys(qualities).length > 1) {
+            if (resolutions.length > 0) {
               localTrack.pauseUpstream();
               screenAudioTrack?.pauseUpstream();
               this.openModal({
@@ -613,10 +624,7 @@ class Voice {
                   publication: localTrack,
                   source: Track.Source.ScreenShare,
                 },
-                qualities: Object.keys(qualities).map((k) => {
-                  const v = qualities[k as ScreenShareQualityName]!;
-                  return { name: k, fullName: v.fullName };
-                }),
+                resolutions,
                 audio: !!screenAudioTrack,
                 callback: async (qualityName, audio) => {
                   callback(qualityName, audio);
@@ -628,7 +636,7 @@ class Voice {
               });
             } else {
               callback(
-                this.#settings.screenShareQuality || "low",
+                this.#settings.screenShareQuality ?? "",
                 this.#settings.screenShareAudio,
               );
             }

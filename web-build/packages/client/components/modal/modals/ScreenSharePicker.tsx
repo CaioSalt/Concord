@@ -2,12 +2,16 @@ import { Trans, useLingui } from "@lingui/solid/macro";
 import { createFormControl, createFormGroup } from "solid-forms";
 
 import { useState } from "@revolt/state";
-import { ScreenShareQualityName } from "@revolt/state/stores/Voice";
+import {
+  DEFAULT_SCREEN_SHARE_QUALITY,
+  ScreenShareQualityName,
+} from "@revolt/state/stores/Voice";
 import { Avatar, Column, Dialog, DialogProps, Form2, Ripple } from "@revolt/ui";
 
 import { createMemo } from "solid-js";
 import { styled } from "styled-system/jsx";
 import { Modals } from "../types";
+import { ScreenShareQualityFields } from "./ScreenShareQualityFields";
 
 export function ScreenSharePickerModal(
   props: DialogProps & Modals & { type: "screen_share_picker" },
@@ -17,7 +21,7 @@ export function ScreenSharePickerModal(
 
   const group = createFormGroup({
     qualityName: createFormControl<ScreenShareQualityName>(
-      voice.screenShareQuality || "low",
+      voice.screenShareQuality || DEFAULT_SCREEN_SHARE_QUALITY,
     ),
     audio: createFormControl(voice.screenShareAudio),
     idx: createFormControl([0], { required: true }),
@@ -82,14 +86,9 @@ export function ScreenSharePickerModal(
               </Item>
             )}
           </Form2.VirtualSelect>
-          <Form2.ButtonGroup
+          <ScreenShareQualityFields
+            resolutions={props.resolutions}
             control={group.controls.qualityName}
-            buttonDefinitions={props.qualities.map((quality) => {
-              return {
-                children: quality.fullName,
-                value: quality.name,
-              };
-            })}
           />
           <Form2.Checkbox control={group.controls.audio}>
             <Trans>Share audio</Trans>

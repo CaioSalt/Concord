@@ -1,8 +1,14 @@
 import { Trans } from "@lingui/solid/macro";
+import { Show } from "solid-js";
 
 import { useVoice } from "@revolt/rtc";
 import { useState } from "@revolt/state";
-import { ScreenShareQualityName } from "@revolt/state/stores/Voice";
+import {
+  parseScreenShareQuality,
+  SCREEN_SHARE_FPS,
+  ScreenShareResolutionId,
+  screenShareQualityName,
+} from "@revolt/state/stores/Voice";
 import {
   CategoryButton,
   CategorySelectOption,
@@ -12,11 +18,15 @@ import {
 } from "@revolt/ui";
 import { Symbol } from "@revolt/ui/components/utils/Symbol";
 
+/**
+ * Concord: resolucao e FPS do compartilhamento de tela escolhidos separadamente
+ */
 export function ScreenShareOptions() {
   const { voice } = useState();
   const voiceContext = useVoice();
 
-  const qualities = voiceContext.getEnabledScreenShareQualities();
+  const resolutions = voiceContext.getScreenShareResolutionOptions();
+  const current = () => parseScreenShareQuality(voice.screenShareQuality);
 
   return (
     <Column>
@@ -26,20 +36,38 @@ export function ScreenShareOptions() {
       <CategoryButton.Group>
         <CategoryButton.Select
           icon={<Symbol>screen_share</Symbol>}
-          title={<Trans>Select screen share quality</Trans>}
+          title="Resolução"
           options={
             Object.fromEntries(
-              Object.keys(qualities).map((name) => [
-                name,
-                {
-                  title: qualities[name as ScreenShareQualityName]!.fullName,
-                },
-              ]),
-            ) as { [key in ScreenShareQualityName]: CategorySelectOption }
+              resolutions.map((r) => [r.name, { title: r.fullName }]),
+            ) as { [key in ScreenShareResolutionId]: CategorySelectOption }
           }
-          value={voice.screenShareQuality}
-          onUpdate={(ns) => (voice.screenShareQuality = ns)}
+          value={current().res}
+          onUpdate={(res) =>
+            (voice.screenShareQuality = screenShareQualityName(
+              res as ScreenShareResolutionId,
+              current().res === "text" ? 30 : current().fps,
+            ))
+          }
         />
+        <Show when={current().res !== "text"}>
+          <CategoryButton.Select
+            icon={<Symbol>speed</Symbol>}
+            title="Quadros por segundo"
+            options={
+              Object.fromEntries(
+                SCREEN_SHARE_FPS.map((f) => [String(f), { title: `${f} FPS` }]),
+              ) as Record<string, CategorySelectOption>
+            }
+            value={String(current().fps)}
+            onUpdate={(fps) =>
+              (voice.screenShareQuality = screenShareQualityName(
+                current().res,
+                Number(fps),
+              ))
+            }
+          />
+        </Show>
         <CategoryButton
           icon="blank"
           action={<Checkbox checked={voice.screenShareQualityAsk} />}

@@ -14,18 +14,77 @@ const NoiseSuppresionStates: NoiseSuppresionState[] = [
 ];
 
 /**
- * Possible screen share qualities. Low is 720p@30fps, high 1080p@30fps and text is source@5fps.
+ * Concord: qualidade do compartilhamento de tela = resolucao + FPS,
+ * salva como "1080p@60". "text@5" e a resolucao nativa a 5 FPS (texto/codigo).
+ * Nomes antigos (low/high/text) continuam aceitos e sao convertidos.
  */
-export type ScreenShareQualityName = "low" | "high" | "text";
+export type ScreenShareQualityName = string;
+
+export type ScreenShareResolutionId =
+  | "720p"
+  | "1080p"
+  | "1440p"
+  | "source"
+  | "text";
+
+export const SCREEN_SHARE_RESOLUTIONS: {
+  id: ScreenShareResolutionId;
+  label: string;
+  width: number;
+  height: number;
+}[] = [
+  { id: "720p", label: "720p", width: 1280, height: 720 },
+  { id: "1080p", label: "1080p", width: 1920, height: 1080 },
+  { id: "1440p", label: "1440p", width: 2560, height: 1440 },
+  { id: "source", label: "Nativa", width: 0, height: 0 },
+  { id: "text", label: "Texto (nítido)", width: 0, height: 0 },
+];
+
+export const SCREEN_SHARE_FPS = [15, 30, 60] as const;
+
+export const DEFAULT_SCREEN_SHARE_QUALITY = "1080p@30";
+
+const LEGACY_QUALITIES: Record<string, string> = {
+  low: "720p@30",
+  high: "1080p@30",
+  text: "text@5",
+};
 
 /**
- * Array of available screen share quality names.
+ * Le "1080p@60" (ou um nome antigo) e devolve resolucao + fps validos
  */
-export const ScreenShareQualityNames: ScreenShareQualityName[] = [
-  "low",
-  "high",
-  "text",
-];
+export function parseScreenShareQuality(name?: string): {
+  res: ScreenShareResolutionId;
+  fps: number;
+} {
+  const value = LEGACY_QUALITIES[name ?? ""] ?? name ?? "";
+  const [res, fpsText] = value.split("@");
+  const resolution = SCREEN_SHARE_RESOLUTIONS.find((r) => r.id === res);
+  if (!resolution) return parseScreenShareQuality(DEFAULT_SCREEN_SHARE_QUALITY);
+  if (resolution.id === "text") return { res: "text", fps: 5 };
+  const fps = Number(fpsText);
+  return {
+    res: resolution.id,
+    fps: (SCREEN_SHARE_FPS as readonly number[]).includes(fps) ? fps : 30,
+  };
+}
+
+export function screenShareQualityName(
+  res: ScreenShareResolutionId,
+  fps: number,
+): ScreenShareQualityName {
+  return res === "text" ? "text@5" : `${res}@${fps}`;
+}
+
+export function isValidScreenShareQuality(name: unknown): boolean {
+  if (typeof name !== "string") return false;
+  if (name in LEGACY_QUALITIES) return true;
+  const [res, fps] = name.split("@");
+  return (
+    SCREEN_SHARE_RESOLUTIONS.some((r) => r.id === res) &&
+    (res === "text" || (SCREEN_SHARE_FPS as readonly number[]).includes(Number(fps)))
+  );
+}
 
 export interface TypeVoice {
   preferredAudioInputDevice?: string;
@@ -79,7 +138,7 @@ export class Voice extends AbstractStore<"voice", TypeVoice> {
       echoCancellation: true,
       noiseSupression: "enhanced",
       autoGainControl: true,
-      screenShareQuality: "low",
+      screenShareQuality: DEFAULT_SCREEN_SHARE_QUALITY,
       screenShareQualityAsk: true,
       screenShareAudio: true,
       inputVolume: 1.0,
@@ -131,11 +190,9 @@ export class Voice extends AbstractStore<"voice", TypeVoice> {
       data.autoGainControl = input.autoGainControl;
     }
 
-    if (
-      input.screenShareQuality &&
-      ScreenShareQualityNames.includes(input.screenShareQuality)
-    ) {
-      data.screenShareQuality = input.screenShareQuality;
+    if (isValidScreenShareQuality(input.screenShareQuality)) {
+      const { res, fps } = parseScreenShareQuality(input.screenShareQuality);
+      data.screenShareQuality = screenShareQualityName(res, fps);
     }
 
     if (typeof input.screenShareQualityAsk === "boolean") {

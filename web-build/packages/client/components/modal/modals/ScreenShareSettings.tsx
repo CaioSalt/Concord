@@ -2,12 +2,16 @@ import { Trans, useLingui } from "@lingui/solid/macro";
 import { createFormControl, createFormGroup } from "solid-forms";
 
 import { useState } from "@revolt/state";
-import { ScreenShareQualityName } from "@revolt/state/stores/Voice";
+import {
+  DEFAULT_SCREEN_SHARE_QUALITY,
+  ScreenShareQualityName,
+} from "@revolt/state/stores/Voice";
 import { Column, Dialog, DialogProps, Form2 } from "@revolt/ui";
 import { VideoTrack } from "solid-livekit-components";
 
 import { Show } from "solid-js";
 import { Modals } from "../types";
+import { ScreenShareQualityFields } from "./ScreenShareQualityFields";
 
 export function ScreenShareSettingsModal(
   props: DialogProps & Modals & { type: "screen_share_settings" },
@@ -17,7 +21,7 @@ export function ScreenShareSettingsModal(
 
   const group = createFormGroup({
     qualityName: createFormControl<ScreenShareQualityName>(
-      voice.screenShareQuality || "low",
+      voice.screenShareQuality || DEFAULT_SCREEN_SHARE_QUALITY,
       { required: true },
     ),
     audio: createFormControl(props.audio && voice.screenShareAudio, {
@@ -73,14 +77,9 @@ export function ScreenShareSettingsModal(
       />
       <form onSubmit={submit}>
         <Column>
-          <Form2.ButtonGroup
+          <ScreenShareQualityFields
+            resolutions={props.resolutions}
             control={group.controls.qualityName}
-            buttonDefinitions={props.qualities.map((quality) => {
-              return {
-                children: quality.fullName,
-                value: quality.name,
-              };
-            })}
           />
           <Show when={props.audio}>
             <Form2.Checkbox control={group.controls.audio}>
