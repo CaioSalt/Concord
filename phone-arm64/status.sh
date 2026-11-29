@@ -1,5 +1,5 @@
 #!/bin/bash
-# SpeekFlow - verificar se cada servico responde
+# Concord - verificar se cada servico responde
 check() { (echo >/dev/tcp/127.0.0.1/$1) 2>/dev/null && echo "  OK    $2 (porta $1)" || echo "  FALHA $2 (porta $1)"; }
 check 6379  "Valkey (cache/filas)"
 check 5672  "RabbitMQ"
@@ -16,5 +16,5 @@ check 8080  "Caddy LAN (HTTP)"
 check 8443  "Caddy Ext (HTTPS)"
 echo ""
 echo "EXT via tunnel (URL muda a cada restart - Claro bloqueia TCP entrada; so o tunnel funciona):"
-grep -aoE 'https://[a-z0-9-]+\.trycloudflare\.com' /root/logs/cloudflared.log 2>/dev/null | tail -1 || echo "  <tunnel morto - rode start-speekflow>"
+grep -aoE 'https://[a-z0-9-]+\.trycloudflare\.com' /root/logs/cloudflared.log 2>/dev/null | tail -1 || echo "  <tunnel morto - rode start-concord>"
 echo "LAN (rede local): http://192.168.0.54:8080"

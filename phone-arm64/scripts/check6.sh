@@ -1,6 +1,6 @@
 #!/bin/bash
 # Roda DENTRO do container proot. Diagnostico definitivo das libs.
-cd /root/speekflow || exit 1
+cd /root/concord || exit 1
 echo "=== bin/lib/libssl.so.3: NEEDED + interpreter ==="
 readelf -d bin/lib/libssl.so.3 2>&1 | grep -E 'NEEDED|SONAME'
 readelf -l bin/lib/libssl.so.3 2>&1 | grep -i interpreter

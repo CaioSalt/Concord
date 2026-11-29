@@ -19,6 +19,8 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+# PowerShell 5.1 envia BOM no stdin de exe nativo -> quebra a 1a linha no bash
+$OutputEncoding = New-Object System.Text.UTF8Encoding $false
 $Adb      = Join-Path $PSScriptRoot '..\adb\platform-tools\adb.exe'
 $THome     = '/data/data/com.termux/files/home'
 $TermuxB  = '/data/data/com.termux/files/usr/bin/bash'
@@ -38,7 +40,8 @@ export LANG=en_US.UTF-8
 '@
 
 function Send-Stdin([string]$Script) {
-  $Script | & $Adb shell "run-as com.termux $TermuxB -s"
+  # 1a linha "true" absorve um eventual BOM (PowerShell 5.1)
+  ("true`n" + $Script) | & $Adb shell "run-as com.termux $TermuxB -s"
 }
 
 if ($Stop) {

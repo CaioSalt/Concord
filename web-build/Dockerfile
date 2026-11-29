@@ -1,6 +1,6 @@
 # ============================================
 # Stage 1: Build the web client (fonte for-web 607a0ce + submodulos fixados)
-# wordmark trocado por "SpeekFlow" em packages/client/scripts/assets_fallback/web/
+# wordmark trocado por "Concord" em packages/client/scripts/assets_fallback/web/
 # ============================================
 FROM node:24-alpine AS builder
 
@@ -43,7 +43,7 @@ ENV PWA_SCOPE=${PWA_SCOPE}
 RUN NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--max-old-space-size=4096" pnpm --filter client exec vite build
 
 # ============================================
-# Stage 2: Runtime (original + rebrand SpeekFlow)
+# Stage 2: Runtime (original + rebrand Concord)
 # ============================================
 FROM node:24-alpine
 

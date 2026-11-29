@@ -1,6 +1,6 @@
 #!/bin/bash
 # Roda DENTRO do container proot. Determina a config de libs correta.
-cd /root/speekflow || exit 1
+cd /root/concord || exit 1
 run() {
   local desc="$1"; shift
   echo "--- $desc ---"
@@ -13,7 +13,7 @@ run() {
   done
 }
 run "sem LD_LIBRARY_PATH" -u LD_LIBRARY_PATH
-run "com bin/lib" LD_LIBRARY_PATH=/root/speekflow/bin/lib
+run "com bin/lib" LD_LIBRARY_PATH=/root/concord/bin/lib
 echo ""
 echo "=== ldd (ldd do container) ==="
 /usr/bin/ldd ./bin/api 2>&1 | head -12

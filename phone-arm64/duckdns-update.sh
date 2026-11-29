@@ -1,24 +1,24 @@
 #!/bin/bash
-# SpeekFlow - atualizar DuckDNS com o IP atual do celular
+# Concord - atualizar DuckDNS com o IP atual do celular
 # Uso: duckdns-update.sh                # atualiza apenas se mudou (cache)
 #      duckdns-update.sh --force        # forca mesmo sem mudanca
 #
 # Token: preencha em config/duckdns.env (crie a partir de duckdns.env.example)
-#   DOMAIN='speekflow'          # subdomínio speekflow.duckdns.org
+#   DOMAIN='speekflow'          # subdomínio speekflow.duckdns.org (externo, mantido)
 #   TOKEN='<seu token>'         # obtido em https://www.duckdns.org/account.jsp
 #
 set -euo pipefail
 
-if [ -f /root/speekflow/config/duckdns.env ]; then
+if [ -f /root/concord/config/duckdns.env ]; then
   # shellcheck disable=SC1091
-  . /root/speekflow/config/duckdns.env
+  . /root/concord/config/duckdns.env
 fi
 
 : "${DOMAIN:=speekflow}"
 : "${TOKEN:?Preencha config/duckdns.env com DOMAIN e TOKEN}"
 
-RUN_DIR=/root/speekflow/run
-LOG_DIR=/root/speekflow/log
+RUN_DIR=/root/concord/run
+LOG_DIR=/root/concord/log
 CACHE_FILE=$RUN_DIR/ddns.cache
 LOG_FILE=$LOG_DIR/ddns.log
 mkdir -p "$RUN_DIR" "$LOG_DIR"
@@ -43,7 +43,7 @@ log "ipv4=$NEW4 ipv6=$NEW6 escolha=$NEW"
 # O port forward do roteador manda UDP 50000-50100 e TCP 7881 para o celular;
 # o LiveKit anuncia node_ip para os clientes. Se o IP mudar, voz/video quebram.
 sync_livekit_node_ip() {
-  LIVEKIT_YML=/root/speekflow/config/livekit.yml
+  LIVEKIT_YML=/root/concord/config/livekit.yml
   # use_external_ip=true (recomendado desde nov/2026): o LiveKit descobre o IP
   # publico via STUN a cada start, entao nao ha node_ip para sincronizar.
   if grep -qE '^\s*use_external_ip:\s*true' "$LIVEKIT_YML" 2>/dev/null; then
@@ -56,7 +56,7 @@ sync_livekit_node_ip() {
       sed -i -E "s/(node_ip:[[:space:]]*)[0-9.]+/\1$NEW/" "$LIVEKIT_YML"
       log "livekit.yml: node_ip ${CUR_NODE_IP} -> $NEW"
       if pkill -x livekit; then sleep 1; fi
-      nohup /root/speekflow/bin/livekit --config "$LIVEKIT_YML" > /root/logs/livekit.log 2>&1 &
+      nohup /root/concord/bin/livekit --config "$LIVEKIT_YML" > /root/logs/livekit.log 2>&1 &
       log "livekit reiniciado com o novo IP"
     fi
   fi

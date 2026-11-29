@@ -1,4 +1,4 @@
-# SpeekFlow - Caddy com sites LAN (HTTP) e EXT (HTTPS)
+# Concord - Caddy com sites LAN (HTTP) e EXT (HTTPS)
 {
 	auto_https disable_redirects
 }
@@ -75,7 +75,7 @@
 (lan_site) {
 	import app_routes
 	handle {
-		root * /root/speekflow/web/dist_injected_lan
+		root * /root/concord/web/dist_injected_lan
 		try_files {path} /index.html
 		file_server
 	}
@@ -84,7 +84,7 @@
 (ext_site) {
 	import app_routes
 	handle {
-		root * /root/speekflow/web/dist_injected_ext
+		root * /root/concord/web/dist_injected_ext
 		try_files {path} /index.html
 		file_server
 	}

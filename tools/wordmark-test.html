@@ -13,7 +13,7 @@
       svg.querySelectorAll('path').forEach(p => p.setAttribute('fill', '#ffffff'));
       document.getElementById('orig').appendChild(svg);
     });
-    fetch('SpeekFlow-wordmark.svg').then(r=>r.text()).then(t=>{
+    fetch('Concord-wordmark.svg').then(r=>r.text()).then(t=>{
       const d = document.createElement('div');
       d.style.width = '500px';
       d.innerHTML = t;

@@ -1,5 +1,5 @@
 #!/bin/bash
-cd /root/speekflow || exit 1
+cd /root/concord || exit 1
 echo "=== ls bin/api ==="
 ls -la bin/api
 echo ""

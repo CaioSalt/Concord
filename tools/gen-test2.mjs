@@ -1,7 +1,7 @@
 // Gera HTML com os dois wordmarks embutidos (sem fetch)
 import fs from 'node:fs';
 const orig = fs.readFileSync('E:/Concord/tools/original-wordmark.svg', 'utf8');
-const novo = fs.readFileSync('E:/Concord/branding/SpeekFlow-wordmark.svg', 'utf8');
+const novo = fs.readFileSync('E:/Concord/branding/Concord-wordmark.svg', 'utf8');
 const origFilled = orig.replace(/fill="none"/, 'fill="#ffffff"');
 const html = `<!DOCTYPE html>
 <html style="background:#111;margin:0">

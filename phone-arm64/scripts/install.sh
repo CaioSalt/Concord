@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================================
-# Instalacao do SpeekFlow/Concord dentro do container proot (Ubuntu 26.04)
+# Instalacao do Concord/Concord dentro do container proot (Ubuntu 26.04)
 # Roda DENTRO do container:  proot-distro login ubuntu -- /bin/bash <este script>
 # ============================================================
 set -e
@@ -8,7 +8,7 @@ export DEBIAN_FRONTEND=noninteractive
 # CRUCIAL: limpa o LD_LIBRARY_PATH herdado do Termux (libs bionic do Android
 # quebram os binarios glibc). Ver README-phone.md.
 export LD_LIBRARY_PATH=""
-export PATH="/root/speekflow/bin/usr-local-bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+export PATH="/root/concord/bin/usr-local-bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 MONGO_VER=8.0.12
 
 step() { echo ""; echo "############ $* ############"; }
@@ -47,8 +47,8 @@ ln -sfn /opt/mongodb/bin/mongod /usr/local/bin/mongod
 /opt/mongodb/bin/mongod --version | head -2
 
 step "8) arquivos de configuracao"
-cp /root/speekflow/config/Revolt.toml /Revolt.toml
-cp /root/speekflow/config/stoat.json /stoat.json
+cp /root/concord/config/Revolt.toml /Revolt.toml
+cp /root/concord/config/stoat.json /stoat.json
 chmod 644 /Revolt.toml /stoat.json
 
 step "9) /etc/hosts (aliases do MinIO/Silo + hostname)"

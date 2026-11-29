@@ -1,5 +1,5 @@
 #!/bin/bash
-cd /root/speekflow || exit 1
+cd /root/concord || exit 1
 echo "=== NEEDED do proprio bin/api (lido de dentro do container) ==="
 readelf -d ./bin/api 2>&1 | grep NEEDED
 echo ""

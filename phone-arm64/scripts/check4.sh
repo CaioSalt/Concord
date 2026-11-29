@@ -1,6 +1,6 @@
 #!/bin/bash
 # Roda DENTRO do container proot.
-cd /root/speekflow || exit 1
+cd /root/concord || exit 1
 echo "=== versao libssl do container ==="
 strings /usr/lib/aarch64-linux-gnu/libssl.so.3 2>/dev/null | grep -m1 "^OpenSSL "
 echo "=== versao libssl fornecida (bin/lib) ==="
@@ -9,7 +9,7 @@ echo "=== ls bin/lib ==="
 ls -la bin/lib/
 echo ""
 echo "=== rodar api COM LD_LIBRARY_PATH=bin/lib (erro completo) ==="
-LD_LIBRARY_PATH=/root/speekflow/bin/lib ./bin/api --version 2>&1 | head -5
+LD_LIBRARY_PATH=/root/concord/bin/lib ./bin/api --version 2>&1 | head -5
 echo "RC=$?"
 echo ""
 echo "=== rodar api SEM LD_LIBRARY_PATH ==="

@@ -1,8 +1,8 @@
 #!/bin/bash
 # Roda DENTRO do container proot. Copia o payload e testa os binarios ARM64.
 set -e
-SRC=/sdcard/Download/speekflow
-DST=/root/speekflow
+SRC=/sdcard/Download/concord
+DST=/root/concord
 
 echo "=== copiando payload ($(du -sh $SRC | cut -f1)) ==="
 mkdir -p "$DST"

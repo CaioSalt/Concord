@@ -222,8 +222,8 @@ services:
 
   # Web App
   web:
-    # build customizado do for-web (v0.16.2) com wordmark SpeekFlow
-    image: speekflow-web:v0.16.2
+    # build customizado do for-web (v0.16.2) com wordmark Concord
+    image: concord-web:v0.16.2
     build: ./web-build
     restart: always
     env_file: .env.web

@@ -1,8 +1,8 @@
 #!/bin/bash
 # Roda DENTRO do container proot. Testa os binarios ARM64.
-cd /root/speekflow || exit 1
-export PATH="/root/speekflow/bin/usr-local-bin:$PATH"
-export LD_LIBRARY_PATH="/root/speekflow/bin/lib:$LD_LIBRARY_PATH"
+cd /root/concord || exit 1
+export PATH="/root/concord/bin/usr-local-bin:$PATH"
+export LD_LIBRARY_PATH="/root/concord/bin/lib:$LD_LIBRARY_PATH"
 echo "=== conteudo de bin/ ==="
 ls bin/
 echo ""
