@@ -23,6 +23,7 @@ let manualCheck = false;
 let promptOpen = false;
 
 autoUpdater.autoDownload = true;
+autoUpdater.disableWebInstaller = true; // usamos o instalador completo (Concord-Setup.exe)
 autoUpdater.autoInstallOnAppQuit = true; // se escolher "Depois", instala ao sair
 autoUpdater.logger = { info: log, warn: log, error: log, debug: () => {} };
 

@@ -23,6 +23,18 @@ O servidor roda num celular e o endereço público muda a cada reinício. O celu
 | [android/](android/) | App Android (WebView): microfone e câmera para chamadas, envio de arquivos |
 | [phone-arm64/](phone-arm64/) | Servidor rodando no celular (Termux + Ubuntu proot) |
 
+## Publicar uma versão nova
+
+- **Site (tudo o que aparece dentro do app):** compile o `web-build` e instale no celular com [phone-arm64/atualizar-site.sh](phone-arm64/atualizar-site.sh). Quem estiver usando recebe ao fechar e abrir o Concord.
+- **App de Windows:** suba o número da versão com uma tag. O GitHub compila e publica a Release sozinho:
+
+  ```
+  git tag -a v1.0.3 -m "o que mudou"
+  git push origin v1.0.3
+  ```
+
+  Quem tem o app a partir da v1.0.2 recebe a atualização sozinho: o Concord baixa em segundo plano e pergunta se pode reiniciar (ou instala ao fechar). Na bandeja tem **Procurar atualizações**.
+
 ## Créditos
 
 O Concord só existe por causa do trabalho da equipe e da comunidade do **Stoat / Revolt**. Todo o crédito pelo app em si (servidor, site, voz e vídeo) é deles:
