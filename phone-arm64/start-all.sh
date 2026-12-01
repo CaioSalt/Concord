@@ -16,6 +16,8 @@ export PATH=/root/concord/bin/usr-local-bin:$PATH
 export LD_LIBRARY_PATH=/root/concord/bin/lib:$LD_LIBRARY_PATH
 set -a; . config/secrets.env; set +a
 LOG=/root/logs
+# marcador de boot: o vigia do tunnel (tunel.sh vigia) espera o start terminar
+mkdir -p /root/concord/run && touch /root/concord/run/booting
 port_open() { (echo >/dev/tcp/127.0.0.1/$1) 2>/dev/null; }
 
 echo "[1/10] MongoDB (Atlas, via config/Revolt.toml)..."
@@ -82,53 +84,9 @@ if ! port_open 7880; then
 fi
 
 echo "[6/10] Cloudflare Tunnel (trycloudflare - Claro bloqueia entrada TCP, tunnel e a saida via HTTPS de saida)..."
-pgrep -x cloudflared > /dev/null || {
-  # trycloudflare as vezes responde 429 (rate limit) e o cloudflared sai.
-  # Logo apos o boot o QUIC (UDP 7844) pode travar sem nunca conectar
-  # (URL criada mas 530 no navegador) -> forca http2 (TCP 443) e so considera
-  # sucesso quando aparece "Registered tunnel connection".
-  # Tenta ate 6 vezes com espera crescente.
-  for t in 1 2 3 4 5 6; do
-    : > $LOG/cloudflared.log
-    nohup /root/concord/bin/cloudflared tunnel --protocol http2 --url http://127.0.0.1:8443 > $LOG/cloudflared.log 2>&1 &
-    for i in $(seq 1 60); do
-      grep -qa 'Registered tunnel connection' $LOG/cloudflared.log && break
-      pgrep -x cloudflared > /dev/null || break
-      sleep 1
-    done
-    grep -qa 'Registered tunnel connection' $LOG/cloudflared.log && { echo "  Tunnel conectado (tentativa $t)"; break; }
-    echo "  Tunnel falhou (tentativa $t): $(grep -aoE 'status [0-9]+' $LOG/cloudflared.log | tail -1) - nova tentativa em $((t*20))s"
-    pkill -x cloudflared 2>/dev/null
-    sleep 1; pkill -9 -x cloudflared 2>/dev/null
-    sleep $((t*20))
-  done
-}
-
-echo "[7/10] Redescobrindo URL do tunnel e rebuildando EXT..."
-NEW_URL=""
-for i in $(seq 1 30); do
-  NEW_URL=$(grep -aoE 'https://[a-z0-9-]+\.trycloudflare\.com' $LOG/cloudflared.log | tail -1)
-  [ -n "$NEW_URL" ] && break
-  sleep 1
-done
-if [ -z "$NEW_URL" ]; then
-  echo "  AVISO: URL do tunnel nao foi descoberta ainda - usando o bundle EXT antigo."
-else
-  echo "  Tunnel URL: $NEW_URL"
-  HOST=${NEW_URL#https://}
-  # reescrever config para a nova URL
-  sed -i "s|[a-z0-9-]*\.trycloudflare\.com|${HOST}|g" /root/concord/config/Revolt.toml /root/concord/config/stoat.json /root/concord/config/.env.ext /Revolt.toml /stoat.json
-  sed -i "s|https://speekflow\.duckdns\.org:8443|${NEW_URL}|g" /root/concord/config/Revolt.toml /root/concord/config/stoat.json /root/concord/config/.env.ext /Revolt.toml /stoat.json
-  sed -i "s|wss://speekflow\.duckdns\.org:8443|wss://${HOST}|g" /root/concord/config/Revolt.toml /root/concord/config/.env.ext /Revolt.toml
-  # rebuild do bundle EXT com a nova URL
-  rm -rf /root/concord/web/dist_ext /root/concord/web/dist_injected_ext
-  mkdir -p /root/concord/web/dist_ext
-  cp -a /root/concord/web/dist/. /root/concord/web/dist_ext/
-  set -a; . /root/concord/config/.env.ext; set +a
-  cd /root/concord/web && node inject.js dist_ext dist_injected_ext
-  cd ../.. && sh /root/concord/rebrand-phone.sh /root/concord/web/dist_injected_ext >/dev/null
-  echo "  EXT bundle atualizado para a URL do tunnel."
-fi
+# sobe o tunnel (--no-autoupdate, http2, ate 6 tentativas) - ver tunel.sh
+echo "[7/10] Aplicando a URL do tunnel nas configs e no bundle EXT..."
+bash /root/concord/tunel.sh iniciar || echo "  AVISO: tunnel nao subiu - o vigia (cron) tenta de novo a cada 2 min."
 cd /root/concord
 # bundle LAN: garante o nome Concord (idempotente)
 [ -d /root/concord/web/dist_injected_lan ] && sh /root/concord/rebrand-phone.sh /root/concord/web/dist_injected_lan >/dev/null
@@ -155,7 +113,12 @@ sleep 5
 # publica o link do tunnel no TXT do DuckDNS (pagina fixa + apps leem dali)
 # e garante o cron que republica se o tunnel reconectar com outro link
 echo '*/5 * * * * root /root/concord/publicar-link.sh > /dev/null 2>&1' > /etc/cron.d/concord-link
+# vigia do tunnel: se cair (ex.: cloudflared morreu), sobe outro sozinho
+echo '*/2 * * * * root /bin/bash /root/concord/tunel.sh vigia > /dev/null 2>&1' > /etc/cron.d/concord-tunel
+# cron ignora arquivos graváveis por grupo/outros (WRONG FILE MODE)
+chmod 644 /etc/cron.d/concord-link /etc/cron.d/concord-tunel
 for i in 1 2 3; do bash /root/concord/publicar-link.sh --force && break; sleep 10; done
+rm -f /root/concord/run/booting
 bash /root/concord/status.sh
 echo ""
 EXT_URL=$(grep -aoE 'https://[a-z0-9-]+\.trycloudflare\.com' $LOG/cloudflared.log | tail -1)
