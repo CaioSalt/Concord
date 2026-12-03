@@ -27,8 +27,10 @@ start_tunnel() {
   pgrep -x cloudflared > /dev/null && return 0
   for t in 1 2 3 4 5 6; do
     : > $LOG/cloudflared.log
+    # 9>&- : o filho NAO pode herdar a trava do vigia (fd 9), senao segura o
+    # flock para sempre e o vigia nunca mais roda (bug de dez/2026)
     nohup /root/concord/bin/cloudflared tunnel --no-autoupdate --protocol http2 \
-      --url http://127.0.0.1:8443 > $LOG/cloudflared.log 2>&1 &
+      --url http://127.0.0.1:8443 > $LOG/cloudflared.log 2>&1 9>&- &
     for i in $(seq 1 60); do
       grep -qa 'Registered tunnel connection' $LOG/cloudflared.log && break
       pgrep -x cloudflared > /dev/null || break
@@ -74,7 +76,7 @@ restart_app_services() {
   done
   sleep 2
   for svc in api events autumn january gifbox pushd; do
-    nohup ./bin/$svc > $LOG/$svc.log 2>&1 &
+    nohup ./bin/$svc > $LOG/$svc.log 2>&1 9>&- &
   done
   vlog "servicos do app reiniciados"
 }
@@ -96,6 +98,16 @@ case "${1:-}" in
     # boot em andamento (marcador do start-all.sh; ignora se tiver +15 min)
     [ -n "$(find /root/concord/run/booting -mmin -15 2>/dev/null)" ] && exit 0
     FAILS_FILE=/root/concord/run/tunel.fails
+    # API fora tambem por dentro (ex.: Atlas recusando o IP novo): o problema
+    # nao e o tunnel - so tenta religar a API, sem gastar o limite da Cloudflare
+    if ! curl -s -m 10 -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/ | grep -q '^200$'; then
+      rm -f $FAILS_FILE
+      if ! (echo > /dev/tcp/127.0.0.1/14702) 2>/dev/null; then
+        vlog "API parada (ver /root/logs/api.log) - religando"
+        nohup ./bin/api > $LOG/api.log 2>&1 9>&- &
+      fi
+      exit 0
+    fi
     if healthy; then
       rm -f $FAILS_FILE
       exit 0
@@ -109,7 +121,7 @@ case "${1:-}" in
     if start_tunnel && apply_url; then
       restart_app_services
       sleep 5
-      for i in 1 2 3; do bash /root/concord/publicar-link.sh --force && break; sleep 10; done
+      for i in 1 2 3; do bash /root/concord/publicar-link.sh --force 9>&- && break; sleep 10; done
       rm -f $FAILS_FILE
       vlog "acesso externo restaurado: $(tunnel_url)"
     else
