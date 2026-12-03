@@ -1,0 +1,6 @@
+# scripts rodam no celular (bash): sempre LF, nunca CRLF
+*.sh text eol=lf
+phone-arm64/termux/* text eol=lf
+phone-arm64/config/Caddyfile text eol=lf
+*.yml text eol=lf
+*.toml text eol=lf
