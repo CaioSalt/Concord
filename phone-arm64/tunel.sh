@@ -98,6 +98,8 @@ case "${1:-}" in
     # boot em andamento (marcador do start-all.sh; ignora se tiver +15 min)
     [ -n "$(find /root/concord/run/booting -mmin -15 2>/dev/null)" ] && exit 0
     FAILS_FILE=/root/concord/run/tunel.fails
+    # LiveKit (voz): religa se a porta 7880 nao responde (independe do tunnel)
+    bash /root/concord/livekit.sh verificar 9>&-
     # API fora tambem por dentro (ex.: Atlas recusando o IP novo): o problema
     # nao e o tunnel - so tenta religar a API, sem gastar o limite da Cloudflare
     if ! curl -s -m 10 -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/ | grep -q '^200$'; then

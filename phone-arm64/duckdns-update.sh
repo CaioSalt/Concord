@@ -55,9 +55,9 @@ sync_livekit_node_ip() {
     if [ "$CUR_NODE_IP" != "$NEW" ]; then
       sed -i -E "s/(node_ip:[[:space:]]*)[0-9.]+/\1$NEW/" "$LIVEKIT_YML"
       log "livekit.yml: node_ip ${CUR_NODE_IP} -> $NEW"
-      if pkill -x livekit; then sleep 1; fi
-      nohup /root/concord/bin/livekit --config "$LIVEKIT_YML" > /root/logs/livekit.log 2>&1 &
-      log "livekit reiniciado com o novo IP"
+      # arranque supervisionado (o LiveKit as vezes trava ao iniciar no proot)
+      bash /root/concord/livekit.sh reiniciar && log "livekit reiniciado com o novo IP" \
+        || log "ERRO: livekit nao subiu com o novo IP (o vigia tenta de novo)"
     fi
   fi
 }

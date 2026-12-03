@@ -59,29 +59,9 @@ if echo "$PUB4" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$'; then
 else
   echo "  AVISO: nao consegui descobrir o IPv4 publico (node_ip mantido)"
 fi
-if ! port_open 7880; then
-  # Em alguns boots o LiveKit morre/trava na criacao do transport (netlink
-  # EINVAL no proot/Android, ligado ao estado da rota IPv6 do wlan0).
-  # Supervisiona: reinicia se morrer; mata e refaz se ficar travado.
-  rm -f $LOG/livekit.log
-  nohup ./bin/livekit --config config/livekit.yml > $LOG/livekit.log 2>&1 &
-  LK_OK=0
-  for i in $(seq 1 40); do
-    sleep 2
-    if port_open 7880; then LK_OK=1; break; fi
-    if ! pgrep -x livekit > /dev/null; then
-      echo "  LiveKit morreu (tentativa $((i/5+1))) - reiniciando..."
-      rm -f $LOG/livekit.log
-      nohup ./bin/livekit --config config/livekit.yml > $LOG/livekit.log 2>&1 &
-    elif [ $i -ge 12 ]; then
-      echo "  LiveKit travado (i=$i) - matando e tentando de novo..."
-      pkill -9 -x livekit; sleep 1
-      rm -f $LOG/livekit.log
-      nohup ./bin/livekit --config config/livekit.yml > $LOG/livekit.log 2>&1 &
-    fi
-  done
-  [ "$LK_OK" = 1 ] || echo "  ATENCAO: LiveKit nao subiu - ver $LOG/livekit.log"
-fi
+# arranque supervisionado (trava as vezes no proot) - ver livekit.sh
+port_open 7880 || bash /root/concord/livekit.sh reiniciar \
+  || echo "  ATENCAO: LiveKit nao subiu - o vigia tenta de novo a cada 2 min"
 
 echo "[6/10] Cloudflare Tunnel (trycloudflare - Claro bloqueia entrada TCP, tunnel e a saida via HTTPS de saida)..."
 # sobe o tunnel (--no-autoupdate, http2, ate 6 tentativas) - ver tunel.sh
